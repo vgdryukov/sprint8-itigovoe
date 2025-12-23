@@ -31,6 +31,7 @@ func NewParcelService(store ParcelStore) ParcelService {
 }
 
 func (s ParcelService) Register(client int, address string) (Parcel, error) {
+
 	parcel := Parcel{
 		Client:    client,
 		Status:    ParcelStatusRegistered,
@@ -52,6 +53,7 @@ func (s ParcelService) Register(client int, address string) (Parcel, error) {
 }
 
 func (s ParcelService) PrintClientParcels(client int) error {
+
 	parcels, err := s.store.GetByClient(client)
 	if err != nil {
 		return err
@@ -68,6 +70,7 @@ func (s ParcelService) PrintClientParcels(client int) error {
 }
 
 func (s ParcelService) NextStatus(number int) error {
+
 	parcel, err := s.store.Get(number)
 	if err != nil {
 		return err
@@ -97,9 +100,23 @@ func (s ParcelService) Delete(number int) error {
 }
 
 func main() {
-	// настройте подключение к БД
 
-	store := // создайте объект ParcelStore функцией NewParcelStore
+	// настраиваем подключение к БД
+	db, err := sql.Open("sqlite", "tracker.db")
+	if err != nil {
+		fmt.Println("Ошибка подключения к БД:", err)
+		return
+	}
+	defer db.Close()
+
+	// проверяем соединение с БД
+	err = db.Ping()
+	if err != nil {
+		fmt.Println("Ошибка проверки соединения:", err)
+		return
+	}
+
+	store := NewParcelStore(db) // создаём объект ParcelStore функцией NewParcelStore
 	service := NewParcelService(store)
 
 	// регистрация посылки
@@ -169,4 +186,5 @@ func main() {
 		fmt.Println(err)
 		return
 	}
+
 }
